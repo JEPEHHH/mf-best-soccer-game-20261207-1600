@@ -1,0 +1,47 @@
+// make.fun's browser game library for Node 22: one file, the Node standard library only, erasable
+// TypeScript, so it runs as-is under `node main.ts` with no flags, no build and no install. Copy it to
+// vendor/makefun-game.ts in your repository (a copy anywhere else counts as lines you wrote) and import it:
+//
+//   import { buildDossier } from './vendor/makefun-game.ts';
+//   writeFileSync('/output/dossier.json', buildDossier('/output', {
+//     text_max_bytes: 163840,
+//     screenshots: { max: 4, max_bytes: 262144 },
+//     game_max_files: 993,
+//     game_max_bytes: 50331648,
+//   }));
+//
+// The bounty's scorer runs this same file, byte for byte, on what you hand in, and requires your
+// dossier.json to equal what buildDossier writes from your game/ and screenshots/.
+//
+//   readGameTree(dir, caps)     every file and directory under game/, by path with its bytes and its class
+//                               (source, vendored or asset) and the totals; caps (each optional) bound how
+//                               many entries it holds, how many bytes and how long a path may be
+//   classifyGamePath(path)      'source', 'vendored' or 'asset', by the bounty's source rule: a file under
+//                               game/ with a source extension, not under a directory named vendor and not
+//                               named *.min.js/*.min.mjs/*.min.css
+//   htmlFacts(html)             a page's <script>, <link>, <img>, <source>, <video>, <audio> and <iframe>
+//                               tags and its <script type="importmap"> blocks, in document order, attributes parsed
+//   importMapOf(facts)          the page's import map, parsed (imports and scopes, a null value allowed): none when
+//                               the page has none (an import map is optional), or why one it has cannot be used
+//   isRelativeRef(ref)          whether a reference is relative: no scheme, no leading // and no leading /
+//   isRelativeSpecifier(name)   whether a module specifier is relative in JavaScript's sense (./ or ../): a bare
+//                               name such as "phaser" is not, whatever the import map then makes of it
+//   resolveGamePath(ref, from)  the path under game/ a relative reference names, from the importing file's
+//                               path; null when the reference is not relative or climbs out of game/
+//   importMapMatch(map, name, from)
+//                               what an import map says for a bare specifier imported from `from`: the scoped or
+//                               top-level entry, found false when neither maps it, or value null when a null entry
+//                               blocks it
+//   mappedSpecifier(map, name, from)
+//                               the value an import map gives a bare specifier: an exact key, else the longest key
+//                               ending in / that prefixes it, a matching scope's map first; null when none or blocked
+//   sourceImports(text)         a module's static import and export-from specifiers, in source order, by a
+//                               lexical scan (the gate's own check parses the module, see below)
+//   importOrder(sources, facts) the source scripts in the order the page loads them: index.html's scripts in
+//                               document order, a classic <script src> where it stands, a module script (inline
+//                               or src) followed by a depth-first walk of its static imports, specifiers resolved
+//                               relative to the importer or through the import map, unresolvable or unmapped bare
+//                               specifiers skipped
+//   canonicalJson(value)        JSON with sorted keys and no spaces: one spelling per value
+//   buildDossier(dir, caps)     the dossier (makefun/dossier/v1) of an entry directory, as canonical JSON bytes
+//
